@@ -27,3 +27,10 @@ with torch.inference_mode():
     print('Test accuracy', matrix.trace().item() / len(d))
     print('Rows are actual digits and columns are predictions', matrix)
     print('Recall by digit', matrix.diag() / matrix.sum(1).clamp_min(1))
+    errors = matrix.clone().fill_diagonal_(0)
+    assert errors.sum() == (predicted != truth).sum()
+    for index in errors.flatten().argsort(descending=True, stable=True)[:3].tolist():
+        actual, guess = divmod(index, 10)
+        count = errors[actual, guess].item()
+        if count:
+            print(f'Digit {actual} mistaken for {guess} on {count} test images')
